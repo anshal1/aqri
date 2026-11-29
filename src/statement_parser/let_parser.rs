@@ -1,7 +1,8 @@
 pub mod let_parser {
     use crate::{
+        ast::ast::{AST, get_expression_type, get_type},
         lexer::lexer::SYMBOL,
-        parser::parser::{AST, Parser, expect},
+        parser::parser::{Parser, expect},
     };
 
     pub fn parse_let(parser: &mut Parser) -> Result<AST, String> {
@@ -24,8 +25,11 @@ pub mod let_parser {
         }
 
         let value = parser.seek_and_consume();
-        if !expect(value, SYMBOL::A_VAL) {
-            return Err(format!("Expected a value, instead got: {}", value.val));
+        if !expect(value, SYMBOL::A_NUM)
+            && !expect(value, SYMBOL::A_IDEN)
+            && !expect(value, SYMBOL::A_STR)
+        {
+            return Err(format!("A initialized variable must have a value",));
         }
         let value = value.clone();
         let end = parser.seek_and_consume();
@@ -35,12 +39,10 @@ pub mod let_parser {
                 end.val
             ));
         }
-        let ast = AST {
-            variable_name: Some(name.val),
-            variable_type: Some(type_token.val),
-            variable_value: Some(value.val),
-            fn_name: None,
-            fn_value: None,
+        let ast = AST::VarDeclaration {
+            name: name.val,
+            v_type: get_type(&type_token.val),
+            value: Some(get_expression_type(&value.symbol, value.val)),
         };
         Ok(ast)
     }

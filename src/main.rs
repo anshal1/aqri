@@ -1,3 +1,4 @@
+mod ast;
 mod lexer;
 mod parser;
 mod statement_parser;
@@ -21,6 +22,7 @@ fn main() {
         symbol: lexer::lexer::SYMBOL::A_EOF,
         val: "EOF".to_string(),
     });
+    println!("Lexer Completed");
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
     println!("{:?}", ast);

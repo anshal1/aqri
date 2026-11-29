@@ -6,7 +6,8 @@ pub mod lexer {
         A_IDEN,
         A_TYP,
         A_EQ,
-        A_VAL,
+        A_STR,
+        A_NUM,
         A_OPEN_PARAN,
         A_CLOSE_PARAN,
         A_STAT_END,
@@ -106,6 +107,9 @@ pub mod lexer {
             let mut idn = String::new();
             while self.seek() != " " && is_letter(&self.seek()) {
                 let curr_char = self.seek_and_consume();
+                if curr_char == "end" {
+                    break;
+                }
                 idn.push_str(&curr_char);
             }
             let symbol = SYMBOL_MAP.get(&idn).cloned();
@@ -132,7 +136,7 @@ pub mod lexer {
             // skipping over the ending double quotes
             self.seek_and_consume();
             return LexToken {
-                symbol: SYMBOL::A_VAL,
+                symbol: SYMBOL::A_NUM,
                 val,
             };
         }
@@ -148,7 +152,7 @@ pub mod lexer {
             // consume the ending quote
             self.seek_and_consume();
             LexToken {
-                symbol: SYMBOL::A_VAL,
+                symbol: SYMBOL::A_STR,
                 val: string,
             }
         }

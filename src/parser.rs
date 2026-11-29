@@ -1,17 +1,11 @@
 pub mod parser {
 
     use crate::{
+        ast::ast::AST,
         lexer::lexer::{LexToken, SYMBOL},
-        statement_parser::{let_parser, print_parser::print_parser},
+        statement_parser::let_parser,
     };
     #[derive(Debug)]
-    pub struct AST {
-        pub variable_name: Option<String>,
-        pub variable_type: Option<String>,
-        pub variable_value: Option<String>,
-        pub fn_name: Option<String>,
-        pub fn_value: Option<String>,
-    }
 
     pub struct Parser {
         tokens: Vec<LexToken>,
@@ -38,16 +32,6 @@ pub mod parser {
                         // consume the starting token before checking the let statement
                         self.seek_and_consume();
                         match let_parser::let_parser::parse_let(self) {
-                            Ok(token) => ast_tokens.push(token),
-                            Err(e) => {
-                                println!("{}", e);
-                                break;
-                            }
-                        }
-                    }
-                    SYMBOL::A_PRINT_FN => {
-                        self.seek_and_consume();
-                        match print_parser::parse_print_fn(self) {
                             Ok(token) => ast_tokens.push(token),
                             Err(e) => {
                                 println!("{}", e);
