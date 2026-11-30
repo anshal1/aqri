@@ -1,0 +1,86 @@
+pub mod type_checker {
+    use std::{collections::HashMap, process::exit};
+
+    use crate::ast::ast::{
+        AST::{self},
+        Expression, Types, VarDeclaration,
+    };
+    pub struct TypeChecker {
+        ast: Vec<AST>,
+        var_type_map: HashMap<String, Types>,
+        idx: usize,
+    }
+
+    impl TypeChecker {
+        pub fn new(ast: Vec<AST>) -> Self {
+            TypeChecker {
+                ast,
+                var_type_map: HashMap::new(),
+                idx: 0,
+            }
+        }
+        pub fn checker(&mut self) {
+            loop {
+                let ast = match self.ast.get(self.idx) {
+                    Some(a) => a,
+                    None => {
+                        break;
+                    }
+                };
+                let new_ast = &ast.clone();
+                match new_ast {
+                    AST::VarDeclaration(VarDeclaration {
+                        name,
+                        v_type,
+                        value,
+                    }) => {
+                        self.var_type_map.insert(String::from(name), *v_type);
+                        let err = self.check_var_declaration(name, v_type, value);
+                        if !err.is_empty() {
+                            println!("{}", err);
+                            exit(0)
+                        }
+                    }
+                    _ => {
+                        println!("Unidenfied token")
+                    }
+                }
+                self.idx += 1;
+            }
+        }
+        // Throws an error only
+        fn check_var_declaration(
+            &mut self,
+            name: &String,
+            var_type: &Types,
+            val: &Option<Expression>,
+        ) -> String {
+            let value = match val {
+                Some(v) => v,
+                None => return format!("variable {} has no value", { name }),
+            };
+            let exp_type = match self.get_expression_type(value) {
+                Ok(exp_t) => exp_t,
+                Err(e) => return e,
+            };
+            if exp_type != *var_type {
+                return format!("Invalid type for variable: {}", name);
+            }
+            return "".to_string();
+        }
+        fn get_expression_type(&mut self, exp: &Expression) -> Result<Types, String> {
+            match exp {
+                Expression::Number(_) => {
+                    return Ok(Types::INT);
+                }
+                Expression::String(_) => {
+                    return Ok(Types::STR);
+                }
+                Expression::Identifier(name) => match self.var_type_map.get(name) {
+                    Some(t) => return Ok(*t),
+                    None => Err(format!("Undefined variable: {}", name)),
+                },
+            }
+        }
+    }
+}

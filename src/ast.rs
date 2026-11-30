@@ -1,32 +1,35 @@
 pub mod ast {
     use crate::lexer::lexer::SYMBOL;
 
-    #[derive(Debug)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum Types {
         INT,
         STR,
         INVALID,
     }
-    #[derive(Debug)]
+    #[derive(Debug, PartialEq, Eq, Clone)]
     pub enum Expression {
         // everthing will stored as string, type checking will be done by the type checker module
         Number(String),
         String(String),
         Identifier(String),
-        None(),
     }
-    #[derive(Debug)]
+    #[derive(Debug, Clone)]
+    pub struct VarDeclaration {
+        pub name: String,
+        pub v_type: Types,
+        pub value: Option<Expression>,
+    }
+    #[derive(Debug, Clone)]
+    pub struct FnDeclaration {
+        pub name: String,
+        pub parameter: Vec<Expression>,
+        pub body: Vec<AST>,
+    }
+    #[derive(Debug, Clone)]
     pub enum AST {
-        VarDeclaration {
-            name: String,
-            v_type: Types,
-            value: Option<Expression>,
-        },
-        FnDeclaration {
-            name: String,
-            parameter: Vec<Expression>,
-            body: Vec<AST>,
-        },
+        VarDeclaration(VarDeclaration),
+        FnDeclaration(FnDeclaration),
     }
     pub fn get_type(type_name: &String) -> Types {
         match type_name.as_str() {

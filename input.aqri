@@ -1,4 +1,4 @@
 let x int = 100
 let z str = "test"
-let hello str = z
-print(z)
+let test str = z
+let hello str = "2000"

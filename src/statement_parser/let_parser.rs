@@ -1,6 +1,6 @@
 pub mod let_parser {
     use crate::{
-        ast::ast::{AST, get_expression_type, get_type},
+        ast::ast::{AST, VarDeclaration, get_expression_type, get_type},
         lexer::lexer::SYMBOL,
         parser::parser::{Parser, expect},
     };
@@ -39,11 +39,11 @@ pub mod let_parser {
                 end.val
             ));
         }
-        let ast = AST::VarDeclaration {
+        let ast = AST::VarDeclaration(VarDeclaration {
             name: name.val,
             v_type: get_type(&type_token.val),
             value: Some(get_expression_type(&value.symbol, value.val)),
-        };
+        });
         Ok(ast)
     }
 }
