@@ -13,6 +13,13 @@ pub mod print_parser {
         };
         let fn_parameter = parser.seek_and_consume();
         if fn_parameter.symbol == SYMBOL::A_CLOSE_PARAN {
+            let end = parser.seek_and_consume();
+            if !expect(end, SYMBOL::A_STAT_END) {
+                return Err(format!(
+                    "Expected statement end character which is a new line character, instead got: {}",
+                    end.val
+                ));
+            }
             return Ok(AST::FnCall(FnCall {
                 name: "prt".to_string(),
                 parameter: Vec::new(),
