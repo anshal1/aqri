@@ -3,7 +3,7 @@ pub mod type_checker {
 
     use crate::ast::ast::{
         AST::{self},
-        Expression, Types, VarDeclaration,
+        Expression, FnCall, Types, VarDeclaration,
     };
     pub struct TypeChecker {
         ast: Vec<AST>,
@@ -47,6 +47,15 @@ pub mod type_checker {
                             exit(0)
                         }
                     }
+                    AST::FnCall(FnCall { name, parameter }) => {
+                        match self.insert_var_and_check_duplicate(name, &Types::FN_CALL) {
+                            Ok(_) => {}
+                            Err(err) => {
+                                println!("{}", err);
+                                exit(0)
+                            }
+                        }
+                    }
                     _ => {
                         println!("Unidenfied token")
                     }
@@ -74,6 +83,9 @@ pub mod type_checker {
             }
             return "".to_string();
         }
+
+        fn check_fn_call() {}
+
         fn get_expression_type(&mut self, exp: &Expression) -> Result<Types, String> {
             match exp {
                 Expression::Number(_) => {

@@ -37,7 +37,9 @@ pub mod lexer {
     }
 
     pub fn is_letter(char: &str) -> bool {
-        (char >= "a" && char <= "z") || (char >= "A" && char <= "Z") || (char == "_")
+        ((char >= "a" && char <= "z") || (char >= "A" && char <= "Z") || (char == "_"))
+            && char != ")"
+            && char != ")"
     }
     fn is_digit(char: &str) -> bool {
         char >= "0" && char <= "9"
@@ -106,6 +108,9 @@ pub mod lexer {
         fn read_idn(&mut self) -> LexToken {
             let mut idn = String::new();
             while self.seek() != " " {
+                if !is_digit(&self.seek()) && !is_letter(&self.seek()) {
+                    break;
+                }
                 let curr_char = self.seek_and_consume();
                 if curr_char == "end" {
                     break;

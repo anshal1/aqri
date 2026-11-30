@@ -5,7 +5,7 @@ pub mod parser {
     use crate::{
         ast::ast::AST,
         lexer::lexer::{LexToken, SYMBOL},
-        statement_parser::let_parser,
+        statement_parser::{let_parser, print_parser},
     };
     #[derive(Debug)]
 
@@ -37,6 +37,16 @@ pub mod parser {
                             Ok(token) => ast_tokens.push(token),
                             Err(e) => {
                                 println!("{}", e);
+                                exit(0)
+                            }
+                        }
+                    }
+                    SYMBOL::A_PRINT_FN => {
+                        self.seek_and_consume();
+                        match print_parser::print_parser::parse_print(self) {
+                            Ok(token) => ast_tokens.push(token),
+                            Err(e) => {
+                                print!("{}", e);
                                 exit(0)
                             }
                         }

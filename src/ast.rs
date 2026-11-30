@@ -5,6 +5,7 @@ pub mod ast {
     pub enum Types {
         INT,
         STR,
+        FN_CALL,
         INVALID,
     }
     #[derive(Debug, PartialEq, Eq, Clone)]
@@ -27,9 +28,15 @@ pub mod ast {
         pub body: Vec<AST>,
     }
     #[derive(Debug, Clone)]
+    pub struct FnCall {
+        pub name: String,
+        pub parameter: Vec<Expression>,
+    }
+    #[derive(Debug, Clone)]
     pub enum AST {
         VarDeclaration(VarDeclaration),
         FnDeclaration(FnDeclaration),
+        FnCall(FnCall),
     }
     pub fn get_type(type_name: &String) -> Types {
         match type_name.as_str() {
