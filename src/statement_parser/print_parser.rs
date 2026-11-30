@@ -18,7 +18,6 @@ pub mod print_parser {
                 parameter: Vec::new(),
             }));
         };
-        let fn_parameter = parser.seek_and_consume();
         if !expect(fn_parameter, SYMBOL::A_IDEN)
             && !expect(fn_parameter, SYMBOL::A_STR)
             && !expect(fn_parameter, SYMBOL::A_NUM)
@@ -30,6 +29,13 @@ pub mod print_parser {
         if !expect(end_param, SYMBOL::A_CLOSE_PARAN) {
             return Err(format_err("open param '('", &end_param.val));
         };
+        let end = parser.seek_and_consume();
+        if !expect(end, SYMBOL::A_STAT_END) {
+            return Err(format!(
+                "Expected statement end character which is a new line character, instead got: {}",
+                end.val
+            ));
+        }
         Ok(AST::FnCall(FnCall {
             name: "prt".to_string(),
             parameter: Vec::from([get_expression_type(&value.symbol, value.val)]),

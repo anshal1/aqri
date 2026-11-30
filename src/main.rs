@@ -24,10 +24,10 @@ fn main() {
         val: "EOF".to_string(),
     });
     println!("Lexer Completed");
-    println!("{:?}", lex_tokens);
+    // println!("{:?}", lex_tokens);
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
-    println!("{:?}", ast);
+    // println!("{:?}", ast);
     let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(ast);
     a_type_checker.checker();
 }

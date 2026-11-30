@@ -46,7 +46,7 @@ pub mod parser {
                         match print_parser::print_parser::parse_print(self) {
                             Ok(token) => ast_tokens.push(token),
                             Err(e) => {
-                                print!("{}", e);
+                                println!("{}", e);
                                 exit(0)
                             }
                         }

@@ -135,6 +135,9 @@ pub mod lexer {
         fn read_num(&mut self) -> LexToken {
             let mut val = String::new();
             while is_digit(&self.seek()) {
+                if self.seek() == "end" {
+                    break;
+                }
                 let curr_char = self.seek_and_consume();
                 val.push_str(&curr_char);
             }
@@ -151,6 +154,9 @@ pub mod lexer {
             // push the starting quote into the string as consume it so the loop below can run without failing
             string.push_str(self.seek_and_consume().as_str());
             while self.seek() != "\"" {
+                if self.seek() == "end" {
+                    break;
+                }
                 string.push_str(&self.seek_and_consume());
             }
             string.push_str("\"");

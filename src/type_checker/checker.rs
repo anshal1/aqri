@@ -48,11 +48,24 @@ pub mod type_checker {
                         }
                     }
                     AST::FnCall(FnCall { name, parameter }) => {
-                        match self.insert_var_and_check_duplicate(name, &Types::FN_CALL) {
-                            Ok(_) => {}
-                            Err(err) => {
-                                println!("{}", err);
-                                exit(0)
+                        match name.as_str() {
+                            // type check print function
+                            "prt" => {
+                                let err = self.check_prt_call(name, parameter);
+                                if !err.is_empty() {
+                                    println!("{}", err);
+                                    exit(0)
+                                }
+                            }
+                            _ => {
+                                // type check user's custom functions
+                                match self.insert_var_and_check_duplicate(name, &Types::FN_CALL) {
+                                    Ok(_) => {}
+                                    Err(err) => {
+                                        println!("{}", err);
+                                        exit(0)
+                                    }
+                                }
                             }
                         }
                     }
@@ -84,7 +97,19 @@ pub mod type_checker {
             return "".to_string();
         }
 
-        fn check_fn_call() {}
+        fn check_prt_call(&mut self, name: &String, parameter: &Vec<Expression>) -> String {
+            match self.var_type_map.get(name) {
+                Some(_) => "prt is a special keyword".to_string(),
+                None => "".to_string(),
+            };
+            for exp in parameter {
+                match self.get_expression_type(exp) {
+                    Ok(_) => {}
+                    Err(e) => return e,
+                };
+            }
+            "".to_string()
+        }
 
         fn get_expression_type(&mut self, exp: &Expression) -> Result<Types, String> {
             match exp {
@@ -96,7 +121,7 @@ pub mod type_checker {
                 }
                 Expression::Identifier(name) => match self.var_type_map.get(name) {
                     Some(t) => return Ok(*t),
-                    None => Err(format!("Undefined variable: {}", name)),
+                    None => Err(format!("Uindefined variable: {}", name)),
                 },
             }
         }
