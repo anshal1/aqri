@@ -1,5 +1,7 @@
 pub mod parser {
 
+    use std::process::exit;
+
     use crate::{
         ast::ast::AST,
         lexer::lexer::{LexToken, SYMBOL},
@@ -35,13 +37,13 @@ pub mod parser {
                             Ok(token) => ast_tokens.push(token),
                             Err(e) => {
                                 println!("{}", e);
-                                break;
+                                exit(0)
                             }
                         }
                     }
                     _ => {
                         println!("Unexpected token found: {}", token.val);
-                        break;
+                        exit(0)
                     }
                 }
             }

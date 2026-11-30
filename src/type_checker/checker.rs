@@ -34,7 +34,13 @@ pub mod type_checker {
                         v_type,
                         value,
                     }) => {
-                        self.var_type_map.insert(String::from(name), *v_type);
+                        match self.insert_var_and_check_duplicate(name, v_type) {
+                            Ok(_) => {}
+                            Err(err) => {
+                                println!("{}", err);
+                                exit(0)
+                            }
+                        }
                         let err = self.check_var_declaration(name, v_type, value);
                         if !err.is_empty() {
                             println!("{}", err);
@@ -80,6 +86,20 @@ pub mod type_checker {
                     Some(t) => return Ok(*t),
                     None => Err(format!("Undefined variable: {}", name)),
                 },
+            }
+        }
+
+        fn insert_var_and_check_duplicate(
+            &mut self,
+            name: &String,
+            var_type: &Types,
+        ) -> Result<i8, String> {
+            match self.var_type_map.get(name) {
+                Some(_) => return Err(format!("duplicate variable: {}", name)),
+                None => {
+                    self.var_type_map.insert(String::from(name), *var_type);
+                    Ok(0)
+                }
             }
         }
     }

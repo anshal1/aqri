@@ -105,7 +105,7 @@ pub mod lexer {
 
         fn read_idn(&mut self) -> LexToken {
             let mut idn = String::new();
-            while self.seek() != " " && is_letter(&self.seek()) {
+            while self.seek() != " " {
                 let curr_char = self.seek_and_consume();
                 if curr_char == "end" {
                     break;

@@ -24,6 +24,7 @@ fn main() {
         val: "EOF".to_string(),
     });
     println!("Lexer Completed");
+    println!("{:?}", lex_tokens);
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
     println!("{:?}", ast);
