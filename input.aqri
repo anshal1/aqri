@@ -1,4 +1,7 @@
 let test str = "Hello World";
+let multi_line str = "This is a
+ multiline message";
 let x int = 1000;
 let y int = x;
 prt(test);
+prt(multi_line);
