@@ -39,7 +39,7 @@ pub mod lexer {
     pub fn is_letter(char: &str) -> bool {
         ((char >= "a" && char <= "z") || (char >= "A" && char <= "Z") || (char == "_"))
             && char != ")"
-            && char != ")"
+            && char != "("
     }
     fn is_digit(char: &str) -> bool {
         char >= "0" && char <= "9"
@@ -141,7 +141,6 @@ pub mod lexer {
                 let curr_char = self.seek_and_consume();
                 val.push_str(&curr_char);
             }
-            // skipping over the ending double quotes
             self.seek_and_consume();
             return LexToken {
                 symbol: SYMBOL::A_NUM,
