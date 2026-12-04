@@ -152,14 +152,13 @@ pub mod lexer {
         fn read_str(&mut self) -> LexToken {
             let mut string = String::new();
             // push the starting quote into the string as consume it so the loop below can run without failing
-            string.push_str(self.seek_and_consume().as_str());
+            self.seek_and_consume();
             while self.seek() != "\"" {
                 if self.seek() == "end" {
                     break;
                 }
                 string.push_str(&self.seek_and_consume());
             }
-            string.push_str("\"");
             // consume the ending quote
             self.seek_and_consume();
             LexToken {

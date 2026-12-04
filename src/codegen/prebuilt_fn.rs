@@ -1,5 +1,5 @@
 pub mod prebuilt_fn {
-    pub fn exit(exit_code: u64) -> String {
+    pub fn exit_fn(exit_code: u64) -> String {
         format!(
             r#"
             _exit:
@@ -14,11 +14,12 @@ pub mod prebuilt_fn {
         // a functions return value is stored in rax
         r#"
         _str_len:
-        mov rsi, rdi,
+        mov rsi, rdi
         xor rcx, rcx
         loop:
-        lea bl, [rsi]
+        mov bl, [rsi]
         cmp bl, 0
+        je _str_len_exit
         inc rsi
         inc rcx
         jmp loop

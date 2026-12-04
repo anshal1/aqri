@@ -1,6 +1,5 @@
 pub mod ast {
     use crate::lexer::lexer::SYMBOL;
-
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum Types {
         INT,
