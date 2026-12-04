@@ -4,14 +4,13 @@ pub mod generate_asm {
         env,
         fs::{self, File},
         io::{BufWriter, Write},
-        os,
         path::Path,
         process::exit,
     };
 
     use crate::{
-        ast::ast::{AST, Expression, Types, VarDeclaration},
-        codegen::prebuilt_fn::prebuilt_fn,
+        ast::ast::{AST, Expression, FnCall, Types, VarDeclaration},
+        codegen::prebuilt_fn::prebuilt_fn::{self, print_fn, str_len},
     };
     pub struct Codegen {
         code: String,
@@ -36,95 +35,6 @@ pub mod generate_asm {
             }
         }
 
-        pub fn generate(&mut self) {
-            self.code.push_str(&prebuilt_fn::exit(0).to_string());
-            self.code.push_str(".data\n");
-            loop {
-                if let Some(ast) = self.ast.get(self.idx) {
-                    match ast.clone() {
-                        AST::VarDeclaration(var) => {
-                            self.translate_variables(&var);
-                        }
-                        _ => {}
-                    }
-                } else {
-                    break;
-                }
-                self.idx += 1;
-            }
-            self.generate_asm_file();
-        }
-        fn translate_variables(&mut self, var: &VarDeclaration) {
-            self.var_exp_map
-                .insert(String::from(&var.name), var.value.clone());
-            match &var.v_type {
-                Types::STR => {
-                    let val = self.get_value_from_expression(&var.value);
-                    self.code
-                        .push_str(format!("__{}__: .string {val}\n", var.name).as_str());
-                }
-                Types::INT => {
-                    let val = self.get_value_from_expression(&var.value);
-                    self.code
-                        .push_str(format!("__{}__: .quad {val}\n", var.name).as_str());
-                }
-                _ => {}
-            }
-        }
-
-        fn get_value_from_expression(&mut self, exp: &Option<Expression>) -> String {
-            let val = if let Some(v) = &exp {
-                v
-            } else {
-                &Expression::String("".to_string())
-            };
-            match val {
-                Expression::String(s) => String::from(s),
-                Expression::Number(n) => String::from(n),
-                Expression::Identifier(i) => {
-                    let var = if let Some(var) = self.var_exp_map.get(i) {
-                        var
-                    } else {
-                        &None
-                    };
-                    let new_var = var.clone();
-                    self.get_value_from_expression(&new_var)
-                }
-            }
-        }
-
-        fn generate_asm_file(&mut self) {
-            let cwd = match env::current_dir() {
-                Ok(p) => p,
-                Err(e) => panic!("{}", e),
-            };
-            let path = Path::join(&cwd, "output.s");
-            if path.exists() {
-                let rem = fs::remove_file(&path);
-                match rem {
-                    Ok(_) => println!("Removed old source code"),
-                    Err(_) => {
-                        println!("Unable to delete the old file");
-                        exit(1)
-                    }
-                }
-            }
-            let file = match File::create(&path) {
-                Ok(f) => f,
-                Err(_) => {
-                    println!("Unable to create new source file");
-                    exit(1)
-                }
-            };
-            let mut buf = BufWriter::new(file);
-
-            match buf.write_all(self.code.trim().as_bytes()) {
-                Ok(_) => println!("Source code generated"),
-                Err(e) => {
-                    println!("{}", e);
-                    exit(1)
-                }
-            }
-        }
+        pub fn generate(&mut self) {}
     }
 }

@@ -4,3 +4,5 @@ let test str = z
 let hello str = "2000"
 let _hello_ int = 200
 prt("hello_")
+prt(test)
+prt(hello)
