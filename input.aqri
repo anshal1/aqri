@@ -1,2 +1,4 @@
 let test str = "Hello World";
+let x int = 1000;
+let y int = x;
 prt(test);
