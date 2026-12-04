@@ -33,11 +33,8 @@ pub mod let_parser {
         }
         let value = value.clone();
         let end = parser.seek_and_consume();
-        if !expect(end, SYMBOL::A_STAT_END) {
-            return Err(format!(
-                "Expected statement end character which is a new line character, instead got: {}",
-                end.val
-            ));
+        if !expect(end, SYMBOL::A_SEMI_COLON) {
+            return Err(format!("Expected ; instead got: {}", end.val));
         }
         let ast = AST::VarDeclaration(VarDeclaration {
             name: name.val,

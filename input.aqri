@@ -1,8 +1,2 @@
-let x int = 100
-let z str = "test"
-let test str = z
-let hello str = "2000"
-let _hello_ int = 200
-prt("hello_")
-prt(test)
-prt(hello)
+let test str = "Hello World";
+prt(test);

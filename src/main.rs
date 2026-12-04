@@ -16,9 +16,22 @@ fn main() {
     let file = File::open("./input.aqri").unwrap();
     let buf = BufReader::new(file);
     let mut lex_tokens: Vec<LexToken> = Vec::new();
+    let mut buffer = String::new();
     for line in buf.lines() {
-        let mut lex = lexer::lexer::Lexer::new(line.unwrap());
-        lex_tokens.append(&mut lex.create_tokens());
+        let line = match line {
+            Ok(l) => l,
+            Err(e) => panic!("{}", e),
+        };
+        for ch in line.chars() {
+            if ch == ';' {
+                buffer.push(ch);
+                let mut lex = lexer::lexer::Lexer::new(String::from(&buffer));
+                lex_tokens.append(&mut lex.create_tokens());
+                buffer.clear();
+            } else {
+                buffer.push(ch);
+            }
+        }
     }
     lex_tokens.push(LexToken {
         symbol: lexer::lexer::SYMBOL::A_EOF,
