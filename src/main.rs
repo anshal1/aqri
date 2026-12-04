@@ -16,23 +16,35 @@ fn main() {
     let file = File::open("./input.aqri").unwrap();
     let buf = BufReader::new(file);
     let mut lex_tokens: Vec<LexToken> = Vec::new();
+    let mut buffer = String::new();
     for line in buf.lines() {
-        let mut lex = lexer::lexer::Lexer::new(line.unwrap());
-        lex_tokens.append(&mut lex.create_tokens());
+        let line = match line {
+            Ok(l) => l,
+            Err(e) => panic!("{}", e),
+        };
+        for ch in line.chars() {
+            if ch == ';' {
+                buffer.push(ch);
+                let mut lex = lexer::lexer::Lexer::new(String::from(&buffer));
+                lex_tokens.append(&mut lex.create_tokens());
+                buffer.clear();
+            } else {
+                buffer.push(ch);
+            }
+        }
     }
     lex_tokens.push(LexToken {
         symbol: lexer::lexer::SYMBOL::A_EOF,
         val: "EOF".to_string(),
     });
-    println!("Lexer Completed");
+    // println!("Lexer Completed");
     // println!("{:?}", lex_tokens);
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
-    println!("Parser completed");
+    // println!("Parser completed");
     // println!("{:?}", ast);
     let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
     a_type_checker.checker();
-    println!("Type checker completed");
 
     let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);
     translater.generate();

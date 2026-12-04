@@ -11,34 +11,33 @@ source (.aqri) → lexer → parser → typechecker → AST → assembly → obj
 
 - ✅ Lexer — tokenizes source text
 - ✅ Parser — builds the AST from tokens
-- ✅ AST — enum-based (`Expression`, `VarDeclaration`, `AST`)
+- ✅ AST — enum-based (`Expression`, `VarDeclaration`, `FnCall`, `AST`)
 - ✅ Typechecker — validates declared types against values, checks that variables
   are declared before use, and type-checks `prt()` calls
-- ✅ Code generation — compiles AST to assembly, then to object, then to executable
-
-**Current step:** Code generation is in place (AST → assembly → object → exec).
-Next: number printing support in `prt()`.
+- ✅ Code generation — compiles AST to assembly, assembles to object, links to
+  executable
 
 ## Project layout
 
 ```
 src/
-  main.rs            Entry point: reads input.aqri, runs lexer + parser +
-                     typechecker + codegen
+  main.rs            Entry point: reads input.aqri, buffers characters up to `;`,
+                     runs lexer + parser + typechecker + codegen
   lexer.rs           Tokenizes source text into a stream of tokens
   parser.rs          Drives the statement parsers and builds the AST
-  ast.rs             AST definitions: Types, Expression, VarDeclaration, AST
+  ast.rs             AST definitions: Types, Expression, VarDeclaration, FnCall, AST
   codegen.rs         Code generation module entry point
-  utils.rs           Small helpers (e.g. error formatting)
+  utils.rs           Small helpers (error formatting, string escaping)
   statement_parser.rs
-    let_parser.rs    Parses `let <name> <type> = <value>` statements
-    print_parser.rs  Parses `prt(<value>)` statements
+    let_parser.rs    Parses `let <name> <type> = <value>;` statements
+    print_parser.rs  Parses `prt(<value>);` statements
   type_checker.rs
     checker.rs       Typechecker: declaration consistency + variable resolution +
                      prt() call validation
   codegen/
-    generate_asm.rs  Generates assembly from the AST
-    prebuilt_fn.rs   Prebuilt functions used during codegen
+    generate_asm.rs  Generates x86-64 assembly from the AST, writes aqri.s,
+                     assembles with `as --64` to aqri.o, links with `ld` to aqri
+    prebuilt_fn.rs   Prebuilt assembly functions: _exit, _str_len, _print
 ```
 
 ## Running
@@ -47,38 +46,17 @@ src/
 cargo run
 ```
 
-It reads `./input.aqri` and prints the debug representation of the parsed AST,
-then runs the typechecker.
+It reads `./input.aqri`, runs the full pipeline (lexer → parser → typechecker →
+codegen), and produces `aqri.s`, `aqri.o`, and an `aqri` executable.
 
 ## Example (`input.aqri`)
 
 ```
-let x int = 100
-let z str = "test"
-let test str = z
-let hello str = "2000"
-let _hello_ int = p
-
-prt(x)
-prt("hello")
-prt(z)
-prt()
+let test str = "Hello World";
+let x int = 1000;
+let y int = x;
+prt(test);
 ```
-
-## Code generation
-
-The compiler compiles the AST to assembly, then assembles/linkes that into an
-object file and finally an executable. The pipeline is:
-
-```
-AST → assembly → object → executable
-```
-
-## Print function (`prt()`)
-
-`prt()` is compiled and type-checked, but currently only supports printing
-**string** values. Printing numbers is planned for the future — it requires
-learning how to convert numbers to strings first.
 
 ## How values and types work
 
@@ -91,8 +69,14 @@ The lexer classifies values by **syntax**, not by the declared type:
 | `z`, `p` | `A_IDEN` | variable reference |
 
 The type keyword in a declaration (`int` / `str`) is tokenized as `A_TYP`.
-The parser checks the statement shape (`let <name> <type> = <value>`), and the
-typechecker verifies that:
+Statements are terminated with `;`, which is tokenized as `A_SEMI_COLON`.
+
+The parser checks the statement shape:
+
+- `let <name> <type> = <value>;`
+- `prt(<value>);` or `prt();`
+
+The typechecker verifies that:
 
 - the value's type matches the declared type (`let x int = 100` ✅,
   `let x int = "hi"` ❌),
@@ -131,26 +115,39 @@ The `prt` builtin is handled specially by the type checker. For each
 | `prt(y)` before `let y ...`    | ❌     | `y` is undeclared     |
 | `prt()`                        | ✅     | empty call is allowed |
 
+## Code generation
+
+The codegen module walks the AST and produces x86-64 assembly (Intel syntax):
+
+- `VarDeclaration` with `Types::STR` → emits `__<name>__: .string "<value>"`
+- `VarDeclaration` with `Types::INT` → emits `__<name>__: .quad <value>`
+- `FnCall` with name `"prt"` → emits calls to the `_print` prebuilt function;
+  string literals and identifiers are loaded into `rdi` before calling `_print`
+
+The generated assembly is written to `aqri.s`, then assembled with
+`as --64 aqri.s -o aqri.o` and linked with `ld aqri.o -o aqri`.
+
+Prebuilt functions (in `codegen/prebuilt_fn.rs`):
+
+- `_exit` — exits with a given code (syscall 60)
+- `_str_len` — computes the length of a null-terminated string in `rdi`
+- `_print` — writes the string in `rdi` to stdout (syscall 1)
+
 ## Known limitations
 
-- `prt()` only prints strings; number printing is not yet implemented (needs
-  number-to-string conversion).
-- Statements are lexed one line at a time and rely on end-of-input to emit an
-  implicit statement end; an explicit terminator would be more robust.
-- Unterminated strings loop forever; no escapes, negative numbers, floats, or
-  comments yet.
-
-## Next steps
-
-- Move from line-by-line reading to character-by-character reading so the
-  lexer can handle statements that span multiple lines or multiple statements
-  on one line.
-- Use `;` to terminate statements explicitly instead of relying on
-  end-of-input to emit an implicit statement end.
+- `prt()` number printing: the codegen handles `Expression::Number` by
+  emitting `.quad` data and a `_print` call, but `_print` is designed for
+  null-terminated strings, so number output is not correct.
+- `read_num()` in the lexer consumes one extra character after the digit loop
+  (a leftover `seek_and_consume()` with a misleading comment about double
+  quotes).
+- `is_letter()` has a duplicated `&& char != ")"` check.
+- Unterminated strings may loop forever; no escapes, negative numbers, floats,
+  or comments in the lexer.
+- Error handling is fail-fast: parse and type errors print and abort.
 
 ## Design notes
 
-1. **AST shape.** Resolved: the old flat bag of `Option<String>` fields was
-   replaced with an enum (`AST::VarDeclaration`, `AST::FnDeclaration`) plus an
-   `Expression` enum, which scales better to expressions and control flow.
+1. **AST shape.** The AST is an enum (`AST::VarDeclaration`, `AST::FnDeclaration`,
+   `AST::FnCall`) plus an `Expression` enum (`Number`, `String`, `Identifier`).
 2. **Error handling.** Still fail-fast: parse and type errors print and abort.

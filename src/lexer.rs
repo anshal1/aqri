@@ -10,9 +10,9 @@ pub mod lexer {
         A_NUM,
         A_OPEN_PARAN,
         A_CLOSE_PARAN,
-        A_STAT_END,
         A_PRINT_FN,
         A_EOF,
+        A_SEMI_COLON,
     }
     #[derive(Clone, Debug)]
     pub struct LexToken {
@@ -27,8 +27,8 @@ pub mod lexer {
     "(" => SYMBOL::A_OPEN_PARAN,
     ")" => SYMBOL::A_CLOSE_PARAN,
     "prt" => SYMBOL::A_PRINT_FN,
-    "end" => SYMBOL::A_STAT_END,
-    "str" => SYMBOL::A_TYP
+    "str" => SYMBOL::A_TYP,
+    ";" => SYMBOL::A_SEMI_COLON
     };
 
     pub struct Lexer {
@@ -39,7 +39,7 @@ pub mod lexer {
     pub fn is_letter(char: &str) -> bool {
         ((char >= "a" && char <= "z") || (char >= "A" && char <= "Z") || (char == "_"))
             && char != ")"
-            && char != ")"
+            && char != "("
     }
     fn is_digit(char: &str) -> bool {
         char >= "0" && char <= "9"
@@ -59,10 +59,10 @@ pub mod lexer {
                     self.seek_and_consume();
                     continue;
                 };
-                if curr_char == "end" {
+                if curr_char == ";" {
                     token.push(LexToken {
-                        symbol: SYMBOL::A_STAT_END,
-                        val: "".to_string(),
+                        symbol: SYMBOL::A_SEMI_COLON,
+                        val: curr_char,
                     });
                     return token;
                 }
@@ -112,7 +112,7 @@ pub mod lexer {
                     break;
                 }
                 let curr_char = self.seek_and_consume();
-                if curr_char == "end" {
+                if curr_char == ";" {
                     break;
                 }
                 idn.push_str(&curr_char);
@@ -135,13 +135,12 @@ pub mod lexer {
         fn read_num(&mut self) -> LexToken {
             let mut val = String::new();
             while is_digit(&self.seek()) {
-                if self.seek() == "end" {
+                if self.seek() == ";" {
                     break;
                 }
                 let curr_char = self.seek_and_consume();
                 val.push_str(&curr_char);
             }
-            // skipping over the ending double quotes
             self.seek_and_consume();
             return LexToken {
                 symbol: SYMBOL::A_NUM,
@@ -154,7 +153,7 @@ pub mod lexer {
             // push the starting quote into the string as consume it so the loop below can run without failing
             self.seek_and_consume();
             while self.seek() != "\"" {
-                if self.seek() == "end" {
+                if self.seek() == ";" {
                     break;
                 }
                 string.push_str(&self.seek_and_consume());
@@ -169,7 +168,7 @@ pub mod lexer {
 
         pub fn seek_and_consume(&mut self) -> String {
             if self.pos >= self.input.len() {
-                return "end".to_string();
+                return ";".to_string();
             };
             let char = &self.input[self.pos..self.pos + 1];
             self.pos += char.len();
@@ -177,7 +176,7 @@ pub mod lexer {
         }
         pub fn seek(&mut self) -> String {
             if self.pos >= self.input.len() {
-                return "end".to_string();
+                return ";".to_string();
             };
             let char = &self.input[self.pos..self.pos + 1];
             String::from(char)
