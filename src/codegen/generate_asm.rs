@@ -207,13 +207,28 @@ pub mod generate_asm {
                 .output()
                 .unwrap();
             println!("Object File Status: {}", objectfile.status);
+            if let Some(_) = objectfile.status.code() {
+                if path.exists() {
+                    fs::remove_file(path).unwrap();
+                }
+            }
             println!("Executable File Status: {}", executable.status);
+            if let Some(_) = executable.status.code() {
+                let path = Path::join(&cwd, "aqri.o");
+                if path.exists() {
+                    fs::remove_file(path).unwrap();
+                }
+            }
             let assembler_message = format!(
                 "Assembling: {}",
                 String::from_utf8_lossy(&objectfile.stderr)
             );
+            println!("{}", assembler_message);
             let linker_message =
                 format!("Linking: {}", String::from_utf8_lossy(&executable.stderr));
+            if !linker_message.is_empty() {
+                println!("{}", linker_message)
+            }
         }
     }
 }
