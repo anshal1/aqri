@@ -4,7 +4,7 @@ A small, simple compiled language built in Rust to understand how programming
 languages work. The compiler pipeline is built step by step:
 
 ```
-source (.aqri) → lexer → parser → typechecker → AST → assembly → assembler/linker → binary
+source (.aqri) → lexer → parser → typechecker → AST → assembly → object → executable
 ```
 
 ## Current status
@@ -14,28 +14,31 @@ source (.aqri) → lexer → parser → typechecker → AST → assembly → ass
 - ✅ AST — enum-based (`Expression`, `VarDeclaration`, `AST`)
 - ✅ Typechecker — validates declared types against values, checks that variables
   are declared before use, and type-checks `prt()` calls
-- ⬜ AST → Assembly — translating the AST into assembly code
-- ⬜ Assembler/Linker — external tools that produce the final binary
+- ✅ Code generation — compiles AST to assembly, then to object, then to executable
 
-**Current step:** The typechecker stage has been added; next is code generation
-(assembly).
+**Current step:** Code generation is in place (AST → assembly → object → exec).
+Next: number printing support in `prt()`.
 
 ## Project layout
 
 ```
 src/
   main.rs            Entry point: reads input.aqri, runs lexer + parser +
-                     typechecker, prints the AST
+                     typechecker + codegen
   lexer.rs           Tokenizes source text into a stream of tokens
   parser.rs          Drives the statement parsers and builds the AST
   ast.rs             AST definitions: Types, Expression, VarDeclaration, AST
+  codegen.rs         Code generation module entry point
   utils.rs           Small helpers (e.g. error formatting)
-  statement_parser/
+  statement_parser.rs
     let_parser.rs    Parses `let <name> <type> = <value>` statements
     print_parser.rs  Parses `prt(<value>)` statements
-  type_checker/
+  type_checker.rs
     checker.rs       Typechecker: declaration consistency + variable resolution +
                      prt() call validation
+  codegen/
+    generate_asm.rs  Generates assembly from the AST
+    prebuilt_fn.rs   Prebuilt functions used during codegen
 ```
 
 ## Running
@@ -62,14 +65,29 @@ prt(z)
 prt()
 ```
 
+## Code generation
+
+The compiler compiles the AST to assembly, then assembles/linkes that into an
+object file and finally an executable. The pipeline is:
+
+```
+AST → assembly → object → executable
+```
+
+## Print function (`prt()`)
+
+`prt()` is compiled and type-checked, but currently only supports printing
+**string** values. Printing numbers is planned for the future — it requires
+learning how to convert numbers to strings first.
+
 ## How values and types work
 
 The lexer classifies values by **syntax**, not by the declared type:
 
-| Source | Token | Meaning |
-|--------|-------|---------|
-| `100` | `A_NUM` | numeric literal |
-| `"test"` | `A_STR` | string literal |
+| Source   | Token    | Meaning            |
+| -------- | -------- | ------------------ |
+| `100`    | `A_NUM`  | numeric literal    |
+| `"test"` | `A_STR`  | string literal     |
 | `z`, `p` | `A_IDEN` | variable reference |
 
 The type keyword in a declaration (`int` / `str`) is tokenized as `A_TYP`.
@@ -105,20 +123,30 @@ The `prt` builtin is handled specially by the type checker. For each
 
 **Examples:**
 
-| Source | Result | Reason |
-|--------|--------|--------|
-| `prt(100)` | ✅ | numeric literal |
-| `prt("hi")` | ✅ | string literal |
-| `prt(x)` after `let x int = 5` | ✅ | `x` is declared |
-| `prt(y)` before `let y ...` | ❌ | `y` is undeclared |
-| `prt()` | ✅ | empty call is allowed |
+| Source                         | Result | Reason                |
+| ------------------------------ | ------ | --------------------- |
+| `prt(100)`                     | ✅     | numeric literal       |
+| `prt("hi")`                    | ✅     | string literal        |
+| `prt(x)` after `let x int = 5` | ✅     | `x` is declared       |
+| `prt(y)` before `let y ...`    | ❌     | `y` is undeclared     |
+| `prt()`                        | ✅     | empty call is allowed |
 
-## Known limitations (lexer)
+## Known limitations
 
+- `prt()` only prints strings; number printing is not yet implemented (needs
+  number-to-string conversion).
 - Statements are lexed one line at a time and rely on end-of-input to emit an
   implicit statement end; an explicit terminator would be more robust.
 - Unterminated strings loop forever; no escapes, negative numbers, floats, or
   comments yet.
+
+## Next steps
+
+- Move from line-by-line reading to character-by-character reading so the
+  lexer can handle statements that span multiple lines or multiple statements
+  on one line.
+- Use `;` to terminate statements explicitly instead of relying on
+  end-of-input to emit an implicit statement end.
 
 ## Design notes
 
@@ -126,4 +154,3 @@ The `prt` builtin is handled specially by the type checker. For each
    replaced with an enum (`AST::VarDeclaration`, `AST::FnDeclaration`) plus an
    `Expression` enum, which scales better to expressions and control flow.
 2. **Error handling.** Still fail-fast: parse and type errors print and abort.
-   Error recovery (collect all errors and continue) is a future option.
