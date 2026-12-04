@@ -1,4 +1,5 @@
 mod ast;
+mod codegen;
 mod lexer;
 mod parser;
 mod statement_parser;
@@ -27,7 +28,12 @@ fn main() {
     // println!("{:?}", lex_tokens);
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
+    println!("Parser completed");
     // println!("{:?}", ast);
-    let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(ast);
+    let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
     a_type_checker.checker();
+    println!("Type checker completed");
+
+    let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);
+    translater.generate();
 }

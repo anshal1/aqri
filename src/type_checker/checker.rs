@@ -12,9 +12,9 @@ pub mod type_checker {
     }
 
     impl TypeChecker {
-        pub fn new(ast: Vec<AST>) -> Self {
+        pub fn new(ast: &Vec<AST>) -> Self {
             TypeChecker {
-                ast,
+                ast: ast.clone(),
                 var_type_map: HashMap::new(),
                 idx: 0,
             }
@@ -49,7 +49,7 @@ pub mod type_checker {
                     }
                     AST::FnCall(FnCall { name, parameter }) => {
                         match name.as_str() {
-                            // type check print function
+                            // type check print function separately, as well as any other inbuilt functions
                             "prt" => {
                                 let err = self.check_prt_call(name, parameter);
                                 if !err.is_empty() {
