@@ -4,6 +4,10 @@
 
                 _start:
                 
+                            lea rdi, [__s__]
+                            call _print
+
+                            
                 
             _exit:
             mov rax, 60
@@ -11,5 +15,32 @@
             syscall
             
                 
+        _print:
+        push rdi
+        call _str_len
+        pop rdi
+        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
+        mov rsi, rdi
+        mov rax, 1
+        mov rdi, 1
+        syscall
+        ret
+
+        
+        _str_len:
+        mov rsi, rdi
+        xor rcx, rcx
+        loop:
+        mov bl, [rsi]
+        cmp bl, 0
+        je _str_len_exit
+        inc rsi
+        inc rcx
+        jmp loop
+        _str_len_exit:
+        mov rax, rcx
+        ret
+        
                 .data
-                __x__: .quad 18
+                __i__: .quad 100
+__s__: .string "2000\n"

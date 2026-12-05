@@ -55,4 +55,5 @@ fn main() {
 
     let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);
     translater.generate();
+    // translater.create_asm_file();
 }

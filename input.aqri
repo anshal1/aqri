@@ -1,6 +1,9 @@
-let x int = 18;
-if x < 18 {
-prt("You must be 18 years old to access this code");
-} else {
-prt("You have access to this code");
+let i int = 100;
+let s str = "2000";
+prt(s);
+if 1 {
+    let i int = 2;
+    if i {
+        prt("Hello");
+    };
 }

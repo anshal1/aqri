@@ -1,5 +1,4 @@
 pub mod if_else_parser {
-    use std::process::exit;
 
     use crate::{
         ast::ast::{AST, ComparisonOperator, Condition, IfStatement, get_expression_type},
