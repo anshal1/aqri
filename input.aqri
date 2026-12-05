@@ -3,16 +3,12 @@ let multi_line str = "This is a
  multiline message";
 let x int = 1000;
 let y int = x;
+let z int = y;
 prt(test);
 prt(multi_line);
 
-if x >= 1000 {
-    prt("X is 1000");
-};
-if x == 100 {
-};
-if x != 10 {};
 if x {
-};
-
-if lest {};
+    prt("x");
+} else {
+    prt("Not x");
+}

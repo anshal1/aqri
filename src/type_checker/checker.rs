@@ -3,7 +3,7 @@ pub mod type_checker {
 
     use crate::ast::ast::{
         AST::{self},
-        Expression, FnCall, Types, VarDeclaration,
+        Condition, Expression, FnCall, IfStatement, Types, VarDeclaration,
     };
     pub struct TypeChecker {
         ast: Vec<AST>,
@@ -69,8 +69,13 @@ pub mod type_checker {
                             }
                         }
                     }
+                    AST::IfStatement(IfStatement {
+                        condition,
+                        body,
+                        else_body,
+                    }) => self.check_if_statements(condition, body, else_body),
                     _ => {
-                        println!("Unidenfied token")
+                        println!("Unidentified token")
                     }
                 }
                 self.idx += 1;
@@ -109,6 +114,20 @@ pub mod type_checker {
                 };
             }
             "".to_string()
+        }
+
+        fn check_if_statements(
+            &mut self,
+            conditons: &Vec<Condition>,
+            body: &Vec<AST>,
+            else_body: &Vec<AST>,
+        ) {
+            for condition in conditons {
+                let exp1 = &condition.value1;
+                let exp2 = &condition.value2;
+                let exp1 = self.get_expression_type(exp1);
+                let exp2 = self.get_expression_type(exp2);
+            }
         }
 
         fn get_expression_type(&mut self, exp: &Expression) -> Result<Types, String> {

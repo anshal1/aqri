@@ -37,7 +37,7 @@ pub mod lexer {
     "str" => SYMBOL::A_TYP,
     ";" => SYMBOL::A_SEMI_COLON,
     "if" => SYMBOL::A_IF,
-    "esle" => SYMBOL::A_ELSE
+    "else" => SYMBOL::A_ELSE
     };
 
     pub struct Lexer {

@@ -51,6 +51,7 @@ pub mod ast {
     pub struct IfStatement {
         pub condition: Vec<Condition>,
         pub body: Vec<AST>,
+        pub else_body: Vec<AST>,
     }
     #[derive(Debug, Clone)]
     pub enum AST {

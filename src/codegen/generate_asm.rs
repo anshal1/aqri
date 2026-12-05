@@ -208,9 +208,9 @@ pub mod generate_asm {
                 .unwrap();
             println!("Object File Status: {}", objectfile.status);
             if let Some(_) = objectfile.status.code() {
-                if path.exists() {
-                    fs::remove_file(path).unwrap();
-                }
+                // if path.exists() {
+                //     fs::remove_file(path).unwrap();
+                // }
             }
             println!("Executable File Status: {}", executable.status);
             if let Some(_) = executable.status.code() {
