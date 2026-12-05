@@ -6,6 +6,7 @@ mod statement_parser;
 mod type_checker;
 mod utils;
 use std::{
+    collections::HashMap,
     fs::File,
     io::{BufRead, BufReader},
 };
@@ -47,9 +48,9 @@ fn main() {
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
     // println!("Parser completed");
-    println!("{:?}", ast);
+    // println!("{:?}", ast);
     let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
-    a_type_checker.checker();
+    a_type_checker.checker(&mut HashMap::new());
 
     let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);
     translater.generate();

@@ -19,18 +19,6 @@
             syscall
             
                 
-        _print:
-        push rdi
-        call _str_len
-        pop rdi
-        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
-        mov rsi, rdi
-        mov rax, 1
-        mov rdi, 1
-        syscall
-        ret
-
-        
         _str_len:
         mov rsi, rdi
         xor rcx, rcx
@@ -45,9 +33,22 @@
         mov rax, rcx
         ret
         
+        _print:
+        push rdi
+        call _str_len
+        pop rdi
+        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
+        mov rsi, rdi
+        mov rax, 1
+        mov rdi, 1
+        syscall
+        ret
+
+        
                 .data
                 __test__: .string "Hello World\n"
 __multi_line__: .string "This is a multiline message\n"
 __x__: .quad 1000
 __y__: .quad 1000
 __z__: .quad 1000
+__this_scope__: .string "hello\n"

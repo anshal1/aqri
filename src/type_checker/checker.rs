@@ -9,6 +9,7 @@ pub mod type_checker {
         ast: Vec<AST>,
         var_type_map: HashMap<String, Types>,
         idx: usize,
+        global: HashMap<String, Types>,
     }
 
     impl TypeChecker {
@@ -17,9 +18,11 @@ pub mod type_checker {
                 ast: ast.clone(),
                 var_type_map: HashMap::new(),
                 idx: 0,
+                global: HashMap::new(),
             }
         }
-        pub fn checker(&mut self) {
+        pub fn checker(&mut self, global: &mut HashMap<String, Types>) {
+            self.global = global.clone();
             loop {
                 let ast = match self.ast.get(self.idx) {
                     Some(a) => a,
@@ -73,7 +76,14 @@ pub mod type_checker {
                         condition,
                         body,
                         else_body,
-                    }) => self.check_if_statements(condition, body, else_body),
+                    }) => match self.check_if_statements(condition, body, else_body) {
+                        Ok(_) => {}
+                        Err(err) => {
+                            println!("{}", err);
+                            exit(0)
+                        }
+                    },
+
                     _ => {
                         println!("Unidentified token")
                     }
@@ -121,13 +131,34 @@ pub mod type_checker {
             conditons: &Vec<Condition>,
             body: &Vec<AST>,
             else_body: &Vec<AST>,
-        ) {
+        ) -> Result<u8, String> {
             for condition in conditons {
                 let exp1 = &condition.value1;
                 let exp2 = &condition.value2;
-                let exp1 = self.get_expression_type(exp1);
-                let exp2 = self.get_expression_type(exp2);
+                let exp1 = match self.get_expression_type(exp1) {
+                    Ok(e) => e,
+                    Err(err) => {
+                        return Err(err);
+                    }
+                };
+                let exp2 = match self.get_expression_type(exp2) {
+                    Ok(e) => e,
+                    Err(err) => {
+                        return Err(err);
+                    }
+                };
+                if exp1 != exp2 {
+                    return Err(
+                        "Both variable must of same type when using comparison operator"
+                            .to_string(),
+                    );
+                }
             }
+            let mut new_type_checker = TypeChecker::new(body);
+            new_type_checker.checker(&mut self.var_type_map);
+            let mut new_type_checker = TypeChecker::new(else_body);
+            new_type_checker.checker(&mut self.var_type_map);
+            Ok(0)
         }
 
         fn get_expression_type(&mut self, exp: &Expression) -> Result<Types, String> {
@@ -140,7 +171,12 @@ pub mod type_checker {
                 }
                 Expression::Identifier(name) => match self.var_type_map.get(name) {
                     Some(t) => return Ok(*t),
-                    None => Err(format!("Uindefined variable: {}", name)),
+                    None => match self.global.get(name) {
+                        Some(t) => {
+                            return Ok(*t);
+                        }
+                        None => Err(format!("Uindefined variable: {}", name)),
+                    },
                 },
             }
         }

@@ -7,8 +7,16 @@ let z int = y;
 prt(test);
 prt(multi_line);
 
-if x {
+
+let this_scope str = "hello";
+if x == x {
+    let this_scope str = "hello";
+    prt(this_scope);
     prt("x");
 } else {
     prt("Not x");
+};
+
+if x {
+    prt();
 }

@@ -113,7 +113,6 @@ pub mod if_else_parser {
             return Err(format_err("{", &curl_open.val));
         }
         let body = parser.parse();
-        println!("{:?}", body);
         Ok(body)
     }
 
@@ -165,7 +164,6 @@ pub mod if_else_parser {
             });
             let end = parser.seek_and_consume();
             if !expect(end, SYMBOL::A_SEMI_COLON) {
-                println!("{:?}", end.symbol);
                 return Err("Missing semi colon at the end of if block".to_string());
             }
             return Ok(ast);
@@ -186,14 +184,12 @@ pub mod if_else_parser {
         }
         let condition_body = parser.parse();
         let is_else = &parser.seek().clone();
-        println!("Is Else Value {}, symbol {:?}", is_else.val, is_else.symbol);
         let mut else_body: Vec<AST> = Vec::new();
         if is_else.symbol == SYMBOL::A_ELSE {
             // consume the else block only if exists
             parser.seek_and_consume();
             match else_parser(parser) {
                 Ok(body) => {
-                    println!("Body: {:?}", body);
                     else_body = body;
                 }
                 Err(e) => {
@@ -203,7 +199,6 @@ pub mod if_else_parser {
         }
         let end = parser.seek_and_consume();
         if !expect(end, SYMBOL::A_SEMI_COLON) {
-            println!("Full: {:?}", end.symbol);
             return Err("Missing semi colon at the end of if block".to_string());
         }
         let ast = AST::IfStatement(IfStatement {
@@ -211,7 +206,6 @@ pub mod if_else_parser {
             body: condition_body,
             else_body,
         });
-        println!("{:?}", ast);
         Ok(ast)
     }
 }
