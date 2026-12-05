@@ -35,7 +35,7 @@ pub mod print_parser {
         };
         let end = parser.seek_and_consume();
         if !expect(end, SYMBOL::A_SEMI_COLON) {
-            return Err(format!("Expected ; instead got: {}", end.val));
+            return Err("Missing semi colon at the end of the prt function".to_string());
         }
         Ok(AST::FnCall(FnCall {
             name: "prt".to_string(),

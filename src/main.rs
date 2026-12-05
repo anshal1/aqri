@@ -33,6 +33,11 @@ fn main() {
             }
         }
     }
+    if !buffer.is_empty() {
+        let mut lex = lexer::lexer::Lexer::new(String::from(&buffer));
+        lex_tokens.append(&mut lex.create_tokens());
+        buffer.clear();
+    }
     lex_tokens.push(LexToken {
         symbol: lexer::lexer::SYMBOL::A_EOF,
         val: "EOF".to_string(),
@@ -42,7 +47,7 @@ fn main() {
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
     // println!("Parser completed");
-    // println!("{:?}", ast);
+    println!("{:?}", ast);
     let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
     a_type_checker.checker();
 

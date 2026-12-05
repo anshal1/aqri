@@ -5,7 +5,7 @@ pub mod parser {
     use crate::{
         ast::ast::AST,
         lexer::lexer::{LexToken, SYMBOL},
-        statement_parser::{let_parser, print_parser},
+        statement_parser::{ifelse_parser::if_else_parser, let_parser, print_parser},
     };
     #[derive(Debug)]
 
@@ -31,7 +31,7 @@ pub mod parser {
                 }
                 match token.symbol {
                     SYMBOL::A_LET => {
-                        // consume the starting token before checking the let statement
+                        // consume the let token
                         self.seek_and_consume();
                         match let_parser::let_parser::parse_let(self) {
                             Ok(token) => ast_tokens.push(token),
@@ -42,6 +42,7 @@ pub mod parser {
                         }
                     }
                     SYMBOL::A_PRINT_FN => {
+                        // consume the prt token
                         self.seek_and_consume();
                         match print_parser::print_parser::parse_print(self) {
                             Ok(token) => ast_tokens.push(token),
@@ -51,8 +52,26 @@ pub mod parser {
                             }
                         }
                     }
+                    SYMBOL::A_IF => {
+                        // consume the if token
+                        self.seek_and_consume();
+                        match if_else_parser::parse_if_else(self) {
+                            Ok(token) => {
+                                ast_tokens.push(token);
+                            }
+                            Err(e) => {
+                                println!("{}", e);
+                                exit(0)
+                            }
+                        }
+                    }
+                    // if curl close if found that means a function/statement has ended
+                    SYMBOL::A_CURL_CLOSE => {
+                        self.seek_and_consume();
+                        break;
+                    }
                     _ => {
-                        println!("Unexpected token found: {}", token.val);
+                        println!("Parser: Unexpected token found: {}", token.val);
                         exit(0)
                     }
                 }

@@ -5,3 +5,14 @@ let x int = 1000;
 let y int = x;
 prt(test);
 prt(multi_line);
+
+if x >= 1000 {
+    prt("X is 1000");
+};
+if x == 100 {
+};
+if x != 10 {};
+if x {
+};
+
+if lest {};
