@@ -44,12 +44,52 @@ pub mod if_else_parser {
         };
     }
 
+    fn is_using_mulitple_comparison_operator(next_operator: &SYMBOL) -> bool {
+        match next_operator {
+            SYMBOL::A_GREATER => true,
+            SYMBOL::A_LESS => true,
+            SYMBOL::A_EQ => true,
+            SYMBOL::A_NOT => true,
+
+            _ => false,
+        }
+    }
+
+    fn get_comparision_operator_from_symbol(symbol: &SYMBOL) -> Result<ComparisonOperator, String> {
+        match symbol {
+            // only these two can be used alone (for now)
+            SYMBOL::A_GREATER => Ok(ComparisonOperator::GT),
+            SYMBOL::A_LESS => Ok(ComparisonOperator::LT),
+            _ => Err("Unknown comparison operator".to_string()),
+        }
+    }
+
     fn all_possible_comparison_operator(
         parser: &mut Parser,
         first_value: &LexToken,
     ) -> Result<Vec<Condition>, String> {
         let mut conditions: Vec<Condition> = Vec::new();
         let starting_comparison_operator = parser.seek_and_consume().clone();
+        let next_operator = &parser.seek().clone();
+        if !is_using_mulitple_comparison_operator(&next_operator.symbol) {
+            let operator =
+                match get_comparision_operator_from_symbol(&starting_comparison_operator.symbol) {
+                    Ok(ope) => ope,
+                    Err(e) => {
+                        return Err(e);
+                    }
+                };
+            // if is_using_mulitple_comparison_operator then next_operator will the second value
+            parser.seek_and_consume();
+            return Ok(Vec::from([Condition {
+                value1: get_expression_type(&first_value.symbol, String::from(&first_value.val)),
+                operator: operator,
+                value2: get_expression_type(
+                    &next_operator.symbol,
+                    String::from(&next_operator.val),
+                ),
+            }]));
+        }
         match starting_comparison_operator.symbol {
             SYMBOL::A_EQ => {
                 match compare_next_comparison_operator(

@@ -1,22 +1,6 @@
-let test str = "Hello World";
-let multi_line str = "This is a
- multiline message";
-let x int = 1000;
-let y int = x;
-let z int = y;
-prt(test);
-prt(multi_line);
-
-
-let this_scope str = "hello";
-if x == x {
-    let this_scope str = "hello";
-    prt(this_scope);
-    prt("x");
+let x int = 18;
+if x < 18 {
+prt("You must be 18 years old to access this code");
 } else {
-    prt("Not x");
-};
-
-if x {
-    prt();
+prt("You have access to this code");
 }
