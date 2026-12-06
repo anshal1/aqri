@@ -6,6 +6,7 @@ pub mod parser {
         ast::ast::AST,
         lexer::lexer::{LexToken, SYMBOL},
         statement_parser::{ifelse_parser::if_else_parser, let_parser, print_parser},
+        utils::format_err,
     };
     #[derive(Debug)]
 
@@ -67,7 +68,6 @@ pub mod parser {
                     }
                     // if curl close if found that means a function/statement has ended
                     SYMBOL::A_CURL_CLOSE => {
-                        self.seek_and_consume();
                         break;
                     }
                     _ => {
@@ -101,6 +101,23 @@ pub mod parser {
                 );
             };
             token
+        }
+        pub fn parse_block(&mut self) -> Result<Vec<AST>, String> {
+            if !expect(self.seek(), SYMBOL::A_CURL_OPEN) {
+                return Err(format_err("{", &self.seek().val));
+            }
+
+            self.seek_and_consume(); // consume {
+
+            let body = self.parse();
+
+            if !expect(self.seek(), SYMBOL::A_CURL_CLOSE) {
+                return Err("Expected '}'".to_string());
+            }
+
+            self.seek_and_consume(); // consume }
+
+            Ok(body)
         }
     }
 }

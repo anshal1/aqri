@@ -2,6 +2,7 @@ mod ast;
 mod codegen;
 mod lexer;
 mod parser;
+mod scope;
 mod statement_parser;
 mod type_checker;
 mod utils;
@@ -50,7 +51,7 @@ fn main() {
     println!("Parser completed");
     println!("{:?}", ast);
     let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
-    a_type_checker.checker(&mut HashMap::new());
+    a_type_checker.checker();
     println!("Typechecker completed");
 
     let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);

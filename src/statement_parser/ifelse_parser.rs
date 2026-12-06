@@ -146,105 +146,46 @@ pub mod if_else_parser {
         return Ok(conditions);
     }
 
-    fn else_parser(parser: &mut Parser) -> Result<Vec<AST>, String> {
-        let curl_open = parser.seek_and_consume();
-        if !expect(curl_open, SYMBOL::A_CURL_OPEN) {
-            return Err(format_err("{", &curl_open.val));
-        }
-        let body = parser.parse();
-        Ok(body)
-    }
-
     pub fn parse_if_else(parser: &mut Parser) -> Result<AST, String> {
-        let first_parameter = parser.seek_and_consume();
-        match check_if_condition_all_possible_value(&first_parameter) {
-            Ok(_) => {}
-            Err(e) => {
-                println!("First Parameter Check:{}", e);
-                return Err(e);
-            }
-        }
-        let first_parameter = &first_parameter.clone();
-        // use use seek because seek_and_consume has updated the idx to the next value, so we do seek to only get the value and if's curly open then the if condition only has one value like if (true) {do do something}
-        // seek is also necessary because in all_possible_comparison_operator we do seek and consume to get the starting comparison operator, if we were to do seek_and_consume then the all_possible_comparison_operator will
-        // get the second comparison operator as the first operator which is not what we want
-        let is_curly_start = parser.seek();
-        // if this is false, then that means that there are multiple values to compare
-        if is_curly_start.symbol == SYMBOL::A_CURL_OPEN {
-            parser.seek_and_consume();
-            let condition_body = parser.parse();
+        // Consume the first condition value
+        let first_parameter = parser.seek_and_consume().clone();
 
-            let is_else = &parser.seek().clone();
-            let mut else_body: Vec<AST> = Vec::new();
-            if is_else.symbol == SYMBOL::A_ELSE {
-                // consume the else block only if exists
-                parser.seek_and_consume();
-                else_body = match else_parser(parser) {
-                    Ok(body) => body,
-                    Err(e) => {
-                        return Err(e);
-                    }
-                };
-            }
-            let ast = AST::IfStatement(IfStatement {
-                condition: Vec::from([Condition {
-                    value1: get_expression_type(
-                        &first_parameter.symbol,
-                        String::from(&first_parameter.val),
-                    ),
-                    operator: ComparisonOperator::SELF,
-                    value2: get_expression_type(
-                        &first_parameter.symbol,
-                        String::from(&first_parameter.val),
-                    ),
-                }]),
-                body: condition_body,
-                else_body,
-            });
-            let end = parser.seek_and_consume();
-            if !expect(end, SYMBOL::A_SEMI_COLON) {
-                return Err("Missing semi colon at the end of if block".to_string());
-            }
-            return Ok(ast);
+        check_if_condition_all_possible_value(&first_parameter)?;
+
+        // Determine whether this is a standalone condition or a comparison
+        let conditions = if parser.seek().symbol == SYMBOL::A_CURL_OPEN {
+            // Example: if true { ... }
+            vec![Condition {
+                value1: get_expression_type(&first_parameter.symbol, first_parameter.val.clone()),
+                operator: ComparisonOperator::SELF,
+                value2: get_expression_type(&first_parameter.symbol, first_parameter.val.clone()),
+            }]
+        } else {
+            // Example: if x > 10 { ... }
+            all_possible_comparison_operator(parser, &first_parameter)?
         };
-        let conditions: Vec<Condition>;
-        // check all the possible combinations of comparison operator
-        match all_possible_comparison_operator(parser, first_parameter) {
-            Ok(conditon) => {
-                conditions = conditon;
-            }
-            Err(e) => {
-                return Err(e);
-            }
+
+        // Parse the if block
+        let body = parser.parse_block()?;
+
+        // Parse optional else block
+        let else_body = if parser.seek().symbol == SYMBOL::A_ELSE {
+            parser.seek_and_consume(); // consume else
+            parser.parse_block()?
+        } else {
+            Vec::new()
         };
-        let curl_open = parser.seek_and_consume();
-        if !expect(curl_open, SYMBOL::A_CURL_OPEN) {
-            return Err(format_err("{", &curl_open.val));
-        }
-        let condition_body = parser.parse();
-        let is_else = &parser.seek().clone();
-        let mut else_body: Vec<AST> = Vec::new();
-        if is_else.symbol == SYMBOL::A_ELSE {
-            // consume the else block only if exists
-            parser.seek_and_consume();
-            match else_parser(parser) {
-                Ok(body) => {
-                    else_body = body;
-                }
-                Err(e) => {
-                    return Err(e);
-                }
-            };
-        }
+
         let end = parser.seek_and_consume();
+
         if !expect(end, SYMBOL::A_SEMI_COLON) {
-            return Err("Missing semi colon at the end of if block".to_string());
+            return Err("Missing semicolon at the end of if block".to_string());
         }
-        let ast = AST::IfStatement(IfStatement {
+
+        Ok(AST::IfStatement(IfStatement {
             condition: conditions,
-            body: condition_body,
+            body,
             else_body,
-        });
-        Ok(ast)
+        }))
     }
 }
