@@ -15,18 +15,6 @@
             syscall
             
                 
-        _print:
-        push rdi
-        call _str_len
-        pop rdi
-        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
-        mov rsi, rdi
-        mov rax, 1
-        mov rdi, 1
-        syscall
-        ret
-
-        
         _str_len:
         mov rsi, rdi
         xor rcx, rcx
@@ -40,6 +28,18 @@
         _str_len_exit:
         mov rax, rcx
         ret
+        
+        _print:
+        push rdi
+        call _str_len
+        pop rdi
+        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
+        mov rsi, rdi
+        mov rax, 1
+        mov rdi, 1
+        syscall
+        ret
+
         
                 .data
                 __i__: .quad 100

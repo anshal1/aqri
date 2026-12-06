@@ -50,8 +50,8 @@ fn main() {
     let ast = parser.parse();
     println!("Parser completed");
     println!("{:?}", ast);
-    let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
-    a_type_checker.checker();
+    let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new();
+    a_type_checker.checker(&ast);
     println!("Typechecker completed");
 
     let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);
