@@ -6,6 +6,7 @@ mod scope;
 mod statement_parser;
 mod type_checker;
 mod utils;
+
 use std::{
     collections::HashMap,
     fs::File,
