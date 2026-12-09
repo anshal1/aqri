@@ -1,7 +1,18 @@
-let test str = "Hello World";
-let multi_line str = "This is a
- multiline message";
-let x int = 1000;
-let y int = x;
-prt(test);
-prt(multi_line);
+let z str = "Hello";
+let t int = 200;
+prt("Hello world");
+prt("Hello world");
+
+if 0 {
+    prt("Inside if hello world");
+} else {
+    prt("Inside else hello world");
+};
+
+let x int = 100;
+
+if x == 100 {prt("X is equal to 100");};
+if x >= 10 {prt("x is greater than equal to 10");};
+if x <= 100 {prt("x is less than equal to 100");};
+if x < 1000 {prt("x is less than 1000");};
+if x > 50 {prt("x is greater than 50");};

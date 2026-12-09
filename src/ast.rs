@@ -8,11 +8,27 @@ pub mod ast {
         INVALID,
     }
     #[derive(Debug, PartialEq, Eq, Clone)]
+    pub enum ComparisonOperator {
+        GTE,
+        LTE,
+        LT,
+        GT,
+        EQ,
+        NEQ,
+        SELF,
+    }
+    #[derive(Debug, Clone)]
     pub enum Expression {
         // everthing will stored as string, type checking will be done by the type checker module
         Number(String),
         String(String),
         Identifier(String),
+    }
+    #[derive(Debug, Clone)]
+    pub struct Condition {
+        pub value1: Expression,
+        pub operator: ComparisonOperator,
+        pub value2: Expression,
     }
     #[derive(Debug, Clone)]
     pub struct VarDeclaration {
@@ -32,10 +48,17 @@ pub mod ast {
         pub parameter: Vec<Expression>,
     }
     #[derive(Debug, Clone)]
+    pub struct IfStatement {
+        pub condition: Vec<Condition>,
+        pub body: Vec<AST>,
+        pub else_body: Vec<AST>,
+    }
+    #[derive(Debug, Clone)]
     pub enum AST {
         VarDeclaration(VarDeclaration),
         FnDeclaration(FnDeclaration),
         FnCall(FnCall),
+        IfStatement(IfStatement),
     }
     pub fn get_type(type_name: &String) -> Types {
         match type_name.as_str() {

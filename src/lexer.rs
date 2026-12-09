@@ -13,6 +13,13 @@ pub mod lexer {
         A_PRINT_FN,
         A_EOF,
         A_SEMI_COLON,
+        A_IF,
+        A_ELSE,
+        A_CURL_OPEN,
+        A_CURL_CLOSE,
+        A_LESS,
+        A_GREATER,
+        A_NOT,
     }
     #[derive(Clone, Debug)]
     pub struct LexToken {
@@ -28,7 +35,9 @@ pub mod lexer {
     ")" => SYMBOL::A_CLOSE_PARAN,
     "prt" => SYMBOL::A_PRINT_FN,
     "str" => SYMBOL::A_TYP,
-    ";" => SYMBOL::A_SEMI_COLON
+    ";" => SYMBOL::A_SEMI_COLON,
+    "if" => SYMBOL::A_IF,
+    "else" => SYMBOL::A_ELSE
     };
 
     pub struct Lexer {
@@ -84,6 +93,41 @@ pub mod lexer {
                     ")" => {
                         token.push(LexToken {
                             symbol: SYMBOL::A_CLOSE_PARAN,
+                            val: curr_char,
+                        });
+                        self.seek_and_consume();
+                    }
+                    "{" => {
+                        token.push(LexToken {
+                            symbol: SYMBOL::A_CURL_OPEN,
+                            val: curr_char,
+                        });
+                        self.seek_and_consume();
+                    }
+                    "}" => {
+                        token.push(LexToken {
+                            symbol: SYMBOL::A_CURL_CLOSE,
+                            val: curr_char,
+                        });
+                        self.seek_and_consume();
+                    }
+                    "!" => {
+                        token.push(LexToken {
+                            symbol: SYMBOL::A_NOT,
+                            val: curr_char,
+                        });
+                        self.seek_and_consume();
+                    }
+                    ">" => {
+                        token.push(LexToken {
+                            symbol: SYMBOL::A_GREATER,
+                            val: curr_char,
+                        });
+                        self.seek_and_consume();
+                    }
+                    "<" => {
+                        token.push(LexToken {
+                            symbol: SYMBOL::A_LESS,
                             val: curr_char,
                         });
                         self.seek_and_consume();

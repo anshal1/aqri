@@ -2,10 +2,13 @@ mod ast;
 mod codegen;
 mod lexer;
 mod parser;
+mod scope;
 mod statement_parser;
 mod type_checker;
 mod utils;
+
 use std::{
+    collections::HashMap,
     fs::File,
     io::{BufRead, BufReader},
 };
@@ -33,19 +36,26 @@ fn main() {
             }
         }
     }
+    if !buffer.is_empty() {
+        let mut lex = lexer::lexer::Lexer::new(String::from(&buffer));
+        lex_tokens.append(&mut lex.create_tokens());
+        buffer.clear();
+    }
     lex_tokens.push(LexToken {
         symbol: lexer::lexer::SYMBOL::A_EOF,
         val: "EOF".to_string(),
     });
-    // println!("Lexer Completed");
+    println!("Lexer Completed");
     // println!("{:?}", lex_tokens);
     let mut parser = parser::parser::Parser::new(lex_tokens);
     let ast = parser.parse();
-    // println!("Parser completed");
-    // println!("{:?}", ast);
-    let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new(&ast);
-    a_type_checker.checker();
+    println!("Parser completed");
+    println!("{:?}", ast);
+    let mut a_type_checker = type_checker::checker::type_checker::TypeChecker::new();
+    a_type_checker.checker(&ast);
+    println!("Typechecker completed");
 
     let mut translater = codegen::generate_asm::generate_asm::Codegen::new(&ast);
     translater.generate();
+    // translater.create_asm_file();
 }
