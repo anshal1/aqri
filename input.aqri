@@ -16,3 +16,4 @@ if x >= 10 {prt("x is greater than equal to 10");};
 if x <= 100 {prt("x is less than equal to 100");};
 if x < 1000 {prt("x is less than 1000");};
 if x > 50 {prt("x is greater than 50");};
+if x != 50 {prt("x is not equal to 50");}

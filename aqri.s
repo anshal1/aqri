@@ -113,6 +113,23 @@
 
                         __if__exit__22:
 
+                    __if__call__25:
+                        lea rdx, [__x__9]
+                        mov rdi, [rdx]
+                        lea rdx, [__26__]
+                        mov rsi, [rdx]
+                        cmp rdi, rsi
+                        je __else__25
+                        __if__25:
+                            lea rdi, [__27__]
+                            call _print
+
+                            call __if__exit__25
+
+                    __else__25:
+
+                        __if__exit__25:
+
                     
                 
             _exit:
@@ -121,18 +138,6 @@
             syscall
             
                 
-        _print:
-        push rdi
-        call _str_len
-        pop rdi
-        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
-        mov rsi, rdi
-        mov rax, 1
-        mov rdi, 1
-        syscall
-        ret
-
-        
         _str_len:
         mov rsi, rdi
         xor rcx, rcx
@@ -146,6 +151,18 @@
         _str_len_exit:
         mov rax, rcx
         ret
+        
+        _print:
+        push rdi
+        call _str_len
+        pop rdi
+        mov rdx, rax # move the len of the string in the rdx as syscall needs it in rdx
+        mov rsi, rdi
+        mov rax, 1
+        mov rdi, 1
+        syscall
+        ret
+
         
                 .data
                 __z__1: .string "Hello\n"
@@ -167,3 +184,5 @@ __20__: .quad 1000
 __21__: .string "x is less than 1000\n"
 __23__: .quad 50
 __24__: .string "x is greater than 50\n"
+__26__: .quad 50
+__27__: .string "x is not equal to 50\n"
