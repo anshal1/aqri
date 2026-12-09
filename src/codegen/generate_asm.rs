@@ -416,14 +416,14 @@ pub mod generate_asm {
             let mut file = File::create(&path).unwrap();
             file.write_all(code.as_bytes()).unwrap();
             file.flush().unwrap();
-            let objectfile = Command::new("as")
+            let objectfile = Command::new(Path::new(&cwd).join("./build/as"))
                 .arg("--64")
                 .arg(path.to_str().unwrap())
                 .arg("-o")
                 .arg("aqri.o")
                 .output()
                 .unwrap();
-            let executable = Command::new("ld")
+            let executable = Command::new(Path::new(&cwd).join("./build/ld"))
                 .arg(Path::join(&cwd, "aqri.o").to_str().unwrap())
                 .arg("-o")
                 .arg("aqri")
