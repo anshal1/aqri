@@ -11,12 +11,22 @@ use std::{
     collections::HashMap,
     fs::File,
     io::{BufRead, BufReader},
+    process::exit,
 };
 
 use crate::lexer::lexer::LexToken;
 
 fn main() {
-    let file = File::open("./input.aqri").unwrap();
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() != 2 {
+        println!("Input file not provided");
+        exit(0);
+    }
+    if !&args[1].ends_with(".aqri") {
+        println!("Invalid file type");
+        exit(0);
+    }
+    let file = File::open(&args[1]).unwrap();
     let buf = BufReader::new(file);
     let mut lex_tokens: Vec<LexToken> = Vec::new();
     let mut buffer = String::new();
